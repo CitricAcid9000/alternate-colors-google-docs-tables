@@ -1,0 +1,73 @@
+function onOpen() {
+  var ui = DocumentApp.getUi();
+  // Or DocumentApp, SlidesApp or FormApp.
+  ui.createMenu('Macro Menu')
+      .addItem('alternating table color', 'alternatingTableColors')
+      .addToUi();
+}
+function alternatingTableColors() {
+  // Get the active document
+  const doc = DocumentApp.getActiveDocument();
+  const selection = doc.getSelection();
+  
+  if (!selection) {
+    DocumentApp.getUi().alert('Please select a table first.');
+    return;
+  }
+  
+  const elements = selection.getSelectedElements();
+  let table = null;
+  
+  // Find the table in the selection
+  for (let i = 0; i < elements.length; i++) {
+    const element = elements[i].getElement();
+    
+    // Check if the element is a table
+    if (element.getType() === DocumentApp.ElementType.TABLE) {
+      table = element.asTable();
+      break;
+    }
+    
+    // Check if the element is inside a table
+    let parent = element.getParent();
+    while (parent) {
+      if (parent.getType() === DocumentApp.ElementType.TABLE) {
+        table = parent.asTable();
+        break;
+      }
+      parent = parent.getParent();
+    }
+    
+    if (table) break;
+  }
+  
+  if (!table) {
+    DocumentApp.getUi().alert('No table found in selection. Please select a table.');
+    return;
+  }
+  
+  // Define alternating colors
+  const color1 = '#FFFFFF'; // White
+  const color2 = '#D3D3D3'; // Light gray
+  
+  
+  // Get number of rows
+  const numRows = table.getNumRows();
+  
+  // Apply alternating colors to each row
+  for (let rowIndex = 1; rowIndex < numRows; rowIndex++) {
+    const row = table.getRow(rowIndex);
+    const numCells = row.getNumCells();
+    
+    // Choose color based on row index (even/odd)
+    const backgroundColor = (rowIndex % 2 === 0) ? color1 : color2;
+    
+    // Apply color to all cells in the row
+    for (let cellIndex = 0; cellIndex < numCells; cellIndex++) {
+      const cell = row.getCell(cellIndex);
+      cell.setBackgroundColor(backgroundColor);
+    }
+  }
+  
+  DocumentApp.getUi().alert('Alternating row colors applied successfully!');
+}
